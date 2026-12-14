@@ -1,8 +1,1 @@
-build/
-logs/
-*.exe
-*.spec
-__pycache__/
-*.py[cod]
-*.log
-last_debug_capture.png
+build/work_tmp/AllianceTD_AutoReroll/AllianceTD_AutoReroll.pkg
