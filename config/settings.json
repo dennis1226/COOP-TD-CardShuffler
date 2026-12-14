@@ -1,0 +1,168 @@
+{
+    "game": {
+        "package": "com.percent.aos.cooptd",
+        "activity": "com.percent.aos.cooptd/com.unity3d.player.UnityPlayerActivity",
+        "target_keywords": [
+            "兌換",
+            "兑换"
+        ]
+    },
+    "timing": {
+        "min_initial_wait_sec": 18.0,
+        "max_load_wait_min_sec": 32.0,
+        "max_load_wait_max_sec": 36.0,
+        "poll_interval_sec": 2.0,
+        "modal_retry_count": 3,
+        "modal_wait_base_sec": 1.2,
+        "modal_wait_offset_max_sec": 0.3,
+        "burst_max_duration_sec": 7.0,
+        "burst_min_before_stop_sec": 1.6,
+        "burst_stable_hits_required": 3,
+        "hit_target_total_wait_sec": 7.0,
+        "pre_tap_middle_base_sec": 0.9,
+        "pre_tap_middle_offset_max_sec": 0.3,
+        "post_tap_middle_base_sec": 2.4,
+        "post_tap_middle_offset_max_sec": 0.5,
+        "reveal_retry_count": 3,
+        "reveal_retry_wait_sec": 1.5,
+        "cooldown_base_sec": 300,
+        "cooldown_offset_min_sec": 4,
+        "cooldown_offset_max_sec": 18,
+        "reset_app_wait_base_sec": 1.5,
+        "reset_app_wait_offset_max_sec": 0.8
+    },
+    "detection": {
+        "color_present_min": 0.2,
+        "gold_ratio_max": 0.05,
+        "green_ratio_min": 0.25,
+        "bright_ratio_min": 0.1,
+        "hsv_gold_lower": [
+            14,
+            110,
+            170
+        ],
+        "hsv_gold_upper": [
+            34,
+            255,
+            255
+        ],
+        "hsv_green_lower": [
+            45,
+            35,
+            60
+        ],
+        "hsv_green_upper": [
+            98,
+            255,
+            245
+        ],
+        "hsv_bright_lower": [
+            15,
+            5,
+            200
+        ],
+        "hsv_bright_upper": [
+            95,
+            120,
+            255
+        ]
+    },
+    "rel_coords": {
+        "lucky_card_fallback": [
+            0.915,
+            0.305,
+            0.012,
+            0.012
+        ],
+        "draw_btn": [
+            0.5,
+            0.84,
+            0.045,
+            0.015
+        ],
+        "middle_card": [
+            0.5,
+            0.53,
+            0.04,
+            0.055
+        ],
+        "close_x": [
+            0.855,
+            0.255,
+            0.008,
+            0.008
+        ]
+    },
+    "regions": {
+        "right_sidebar": [
+            0.83,
+            0.18,
+            0.15,
+            0.45
+        ],
+        "already_claimed": [
+            0.15,
+            0.65,
+            0.7,
+            0.14
+        ],
+        "draw_btn_check": [
+            0.3,
+            0.78,
+            0.4,
+            0.11
+        ],
+        "card_top_bright": [
+            0.045,
+            0.35,
+            0.91,
+            0.12
+        ],
+        "card_reveal_wide": [
+            0.32,
+            0.5,
+            0.36,
+            0.16
+        ],
+        "card_color_slots": {
+            "左卡": [
+                0.045,
+                0.54,
+                0.265,
+                0.15
+            ],
+            "中卡": [
+                0.367,
+                0.54,
+                0.265,
+                0.15
+            ],
+            "右卡": [
+                0.69,
+                0.54,
+                0.265,
+                0.15
+            ]
+        },
+        "card_text_slots": {
+            "左卡": [
+                0.042,
+                0.545,
+                0.27,
+                0.11
+            ],
+            "中卡": [
+                0.365,
+                0.545,
+                0.27,
+                0.11
+            ],
+            "右卡": [
+                0.688,
+                0.545,
+                0.27,
+                0.11
+            ]
+        }
+    }
+}

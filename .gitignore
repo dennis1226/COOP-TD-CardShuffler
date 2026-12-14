@@ -1,0 +1,8 @@
+build/
+logs/
+*.exe
+*.spec
+__pycache__/
+*.py[cod]
+*.log
+last_debug_capture.png
