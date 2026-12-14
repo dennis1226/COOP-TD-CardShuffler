@@ -3,7 +3,7 @@ chcp 65001 >nul
 title Build Single EXE at Root (Modular v41)
 cd /d "%~dp0"
 
-set "ROOT_DIR=D:\同盟塔防戰洗卡_new"
+set "ROOT_DIR=D:\Github\COOP-TD-CardShuffler"
 set "BUILD_DIR=%ROOT_DIR%\build"
 set "DIST_TMP=%BUILD_DIR%\dist_tmp"
 set "WORK_TMP=%BUILD_DIR%\work_tmp"

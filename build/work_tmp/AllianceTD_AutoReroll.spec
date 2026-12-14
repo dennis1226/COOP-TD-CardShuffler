@@ -13,8 +13,8 @@ datas += tmp_ret[0]; binaries += tmp_ret[1]; hiddenimports += tmp_ret[2]
 
 
 a = Analysis(
-    ['D:/同盟塔防戰洗卡_new/src/main.py'],
-    pathex=['D:/同盟塔防戰洗卡_new'],
+    ['D:/Github/COOP-TD-CardShuffler/src/main.py'],
+    pathex=['D:/Github/COOP-TD-CardShuffler'],
     binaries=binaries,
     datas=datas,
     hiddenimports=hiddenimports,
