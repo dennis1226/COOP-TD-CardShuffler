@@ -12,5 +12,8 @@
 2. 雙擊執行「AllianceTD_AutoReroll.exe」並輸入模擬器實例編號數字（若只有一台會自動鎖定）。
 3. 程式將全自動執行
 
+【修改步驟】
+1. 若要更改程式辨識的目標文字，請編輯「config/settings.json」中「game」底下的「target_keywords」，將「兌換」「兑换」改成遊戲畫面中目標卡牌的文字；可填入多個關鍵字。儲存後重新啟動程式。
+
  [示範影片]
 https://youtu.be/8VRHji8dqzo
