@@ -3,6 +3,9 @@ import re
 from datetime import datetime
 
 
+SECTION_SEPARATOR = "=" * 70
+
+
 def clean_cmd_text(text: str) -> str:
     """淨化終端機與日誌字串：移除替換字元與異常符號，避免 CMD 亂碼"""
     if not text:
@@ -31,3 +34,16 @@ class AppLogger:
                     f.write(line + "\n")
             except Exception:
                 pass
+
+    def section(
+        self,
+        title: str,
+        lines: list[str] | None = None,
+        top_separator: bool = True,
+    ):
+        if top_separator:
+            self.info(SECTION_SEPARATOR)
+        self.info(title)
+        for line in lines or []:
+            self.info(line)
+        self.info(SECTION_SEPARATOR)

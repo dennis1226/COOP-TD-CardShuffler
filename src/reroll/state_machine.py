@@ -266,9 +266,7 @@ class RerollStateMachine:
         while True:
             self.stats.total_rounds += 1
             max_load_wait = random.uniform(load_min, load_max)
-            self.logger.info("\n======================================================================")
-            self.logger.info(f"  🔄 [第 {self.stats.total_rounds} 輪] 啟動《同盟塔防戰》")
-            self.logger.info("======================================================================")
+            self.logger.section(f"  🔄 [第 {self.stats.total_rounds} 輪] 啟動《同盟塔防戰》")
             self.adb.launch_game()
             sleep_check(min_initial_wait)
 
