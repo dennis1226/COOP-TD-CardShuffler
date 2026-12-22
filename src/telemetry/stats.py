@@ -27,9 +27,6 @@ class SessionStats:
     def render_summary_lines(self) -> list[str]:
         elapsed = format_duration(time.time() - self.start_time)
         return [
-            "",
-            "======================================================================",
-            "  📊 本次掛機統計摘要：",
             f"     • 結束原因             : {self.exit_reason}",
             f"     • 總掛機耗時           : {elapsed}",
             f"     • 總執行輪數           : {self.total_rounds} 輪",
@@ -39,5 +36,4 @@ class SessionStats:
             f"     • 未抓到亮牌重開次數   : {self.no_faceup_resets} 次",
             f"     • 視窗未開重開次數     : {self.modal_fail_resets} 次",
             f"     • 實際抽卡進冷卻次數   : {self.cooldown_draws} 次",
-            "======================================================================",
         ]

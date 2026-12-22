@@ -37,13 +37,10 @@ def main():
     logger = AppLogger(log_dir=os.path.join(root_dir, "logs"), enable_file_log=True)
     stats = SessionStats()
 
-    logger.info("======================================================================")
-    logger.info("  同盟塔防戰 - 全背景 ADB 自動洗幸運卡工具 (v41 模組化正式版)")
-    logger.info(f"  設定檔：{cfg_path}")
+    header_lines = [f"  設定檔：{cfg_path}"]
     if logger.log_file_path:
-        logger.info(f"  日誌檔：{logger.log_file_path}")
-    logger.info("  控制：直接關閉 CMD 視窗即可結束執行")
-    logger.info("======================================================================")
+        header_lines.append(f"  日誌檔：{logger.log_file_path}")
+    logger.section("  同盟塔防戰 - 全背景 ADB 自動洗幸運卡工具", header_lines)
 
     try:
         adb = AdbClient(
@@ -84,8 +81,8 @@ def main():
         stats.exit_reason = "手動中斷執行"
     finally:
         cleanup_temp_files(root_dir)
-        for line in stats.render_summary_lines():
-            logger.info(line)
+        logger.info("")
+        logger.section("  📊 本次掛機統計摘要：", stats.render_summary_lines())
 
 
 if __name__ == "__main__":

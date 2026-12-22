@@ -94,7 +94,6 @@ class AdbClient:
             self.logger.info("[錯誤] 找不到 BlueStacks 內建的 HD-Adb.exe！")
             return False
 
-        self.logger.info("[系統] 正在初始化 ADB 背景服務，請稍候...")
         try:
             subprocess.run([self.adb_exe_path, "start-server"], capture_output=True, timeout=15)
         except Exception:
@@ -124,9 +123,7 @@ class AdbClient:
         raw_devices = [line.split("\t")[0] for line in lines]
         devices = [d for d in raw_devices if d.startswith("127.0.0.1:")] or raw_devices
 
-        self.logger.info("\n======================================================================")
-        self.logger.info("  偵測到以下 BlueStacks 模擬器實例 (全背景 ADB 模式)：")
-        self.logger.info("======================================================================")
+        device_lines = []
         for idx, dev in enumerate(devices, start=1):
             inst_name = clean_cmd_text(port_name_map.get(dev, "BlueStacks 實例")) or "BlueStacks 實例"
             try:
@@ -137,8 +134,12 @@ class AdbClient:
                 status = "同盟塔防戰 執行中" if self.game_package in pkg_info else "模擬器桌面/其他"
             except Exception:
                 status = "已連線"
-            self.logger.info(f"  [{idx}] {inst_name} ({dev})  -> 狀態: {status}")
-        self.logger.info("======================================================================")
+            device_lines.append(f"  [{idx}] {inst_name} ({dev})  -> 狀態: {status}")
+        self.logger.section(
+            "  偵測到以下 BlueStacks 模擬器實例 (全背景 ADB 模式)：",
+            device_lines,
+            top_separator=False,
+        )
 
         if len(devices) == 1:
             self.target_serial = devices[0]
