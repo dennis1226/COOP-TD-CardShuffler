@@ -3,4 +3,3 @@ build/work_tmp/AllianceTD_AutoReroll/AllianceTD_AutoReroll.pkg
 # Python bytecode
 __pycache__/
 *.py[cod]
-*.pyv
