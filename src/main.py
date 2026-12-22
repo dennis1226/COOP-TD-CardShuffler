@@ -3,6 +3,7 @@ warnings.filterwarnings("ignore", category=UserWarning)
 
 import os
 import sys
+import time
 
 CURRENT_DIR = os.path.dirname(os.path.abspath(__file__))
 PROJECT_ROOT = os.path.abspath(os.path.join(CURRENT_DIR, ".."))
@@ -12,7 +13,7 @@ if PROJECT_ROOT not in sys.path:
 from src.adb_client import AdbClient
 from src.config_loader import load_settings, resolve_project_root
 from src.reroll.card_rules import CardRules
-from src.reroll.state_machine import RerollStateMachine, sleep_check
+from src.reroll.state_machine import RerollStateMachine
 from src.telemetry.logger import AppLogger
 from src.telemetry.stats import SessionStats
 from src.vision.color_analyzer import ColorAnalyzer
@@ -27,6 +28,11 @@ def cleanup_temp_files(root_dir: str):
                 os.remove(target)
             except Exception:
                 pass
+
+
+def log_phase_duration(logger, label: str, started_at: float):
+    elapsed = time.perf_counter() - started_at
+    logger.info(f"[計時] {label}：{elapsed:.2f} 秒")
 
 
 def main():
@@ -48,13 +54,21 @@ def main():
             game_activity=settings["game"]["activity"],
             logger=logger,
         )
+        adb_started_at = time.perf_counter()
         if not adb.connect_and_select_device():
+            log_phase_duration(logger, "ADB 裝置連線", adb_started_at)
             stats.exit_reason = "未偵測到可用模擬器或連線中止"
             return
+        log_phase_duration(logger, "ADB 裝置連線", adb_started_at)
+
+        initial_launch_at = time.perf_counter()
+        adb.launch_game()
+        log_phase_duration(logger, "遊戲啟動指令", initial_launch_at)
 
         ocr = OcrEngine(logger=logger)
+        ocr_started_at = time.perf_counter()
         ocr.initialize()
-        sleep_check(1.5)
+        log_phase_duration(logger, "OCR 模型載入", ocr_started_at)
 
         color_analyzer = ColorAnalyzer(
             detection_cfg=settings["detection"],
@@ -75,7 +89,7 @@ def main():
             logger=logger,
         )
 
-        exit_reason = machine.run_forever()
+        exit_reason = machine.run_forever(initial_launch_at=initial_launch_at)
         stats.exit_reason = exit_reason
     except KeyboardInterrupt:
         stats.exit_reason = "手動中斷執行"

@@ -248,7 +248,7 @@ class RerollStateMachine:
             self.logger.info(f"         距離下次抽卡還有約 {remaining} 秒... (直接關閉 CMD 視窗即可結束)")
             sleep_check(min(30, remaining))
 
-    def run_forever(self) -> str:
+    def run_forever(self, initial_launch_at: float | None = None) -> str:
         min_initial_wait = float(self.timing["min_initial_wait_sec"])
         load_min = float(self.timing["max_load_wait_min_sec"])
         load_max = float(self.timing["max_load_wait_max_sec"])
@@ -267,8 +267,17 @@ class RerollStateMachine:
             self.stats.total_rounds += 1
             max_load_wait = random.uniform(load_min, load_max)
             self.logger.section(f"  🔄 [第 {self.stats.total_rounds} 輪] 啟動《同盟塔防戰》")
-            self.adb.launch_game()
-            sleep_check(min_initial_wait)
+            if initial_launch_at is None:
+                self.adb.launch_game()
+                initial_wait = min_initial_wait
+            else:
+                elapsed = time.perf_counter() - initial_launch_at
+                initial_wait = max(0.0, min_initial_wait - elapsed)
+                initial_launch_at = None
+                self.logger.info(
+                    f"[計時] 首輪載入等待：剩餘 {initial_wait:.2f} 秒（遊戲已啟動 {elapsed:.2f} 秒）"
+                )
+            sleep_check(initial_wait)
 
             poll_start = time.time()
             while (time.time() - poll_start + min_initial_wait) < max_load_wait:
