@@ -26,7 +26,7 @@ class OcrEngine:
         self.logger.info("[系統] 正在載入繁體中文文字辨識模型，請稍候...")
         import easyocr
         self.reader = easyocr.Reader(["ch_tra", "en"], gpu=False)
-        self.logger.info("[系統] 模型載入完成！開始全背景執行...")
+        self.logger.info("[系統] 模型載入完成！")
 
     def read_region_text(self, full_img, rel_region: tuple[float, float, float, float]) -> str:
         cropped = crop_rel_region(full_img, rel_region)

@@ -3,9 +3,14 @@ import random
 import re
 import subprocess
 import time
+from concurrent.futures import ThreadPoolExecutor
 import cv2
 import numpy as np
 from src.telemetry.logger import clean_cmd_text
+
+
+DEVICE_DISCOVERY_TIMEOUT_SEC = 3.0
+DEVICE_DISCOVERY_POLL_SEC = 0.25
 
 
 class AdbClient:
@@ -65,6 +70,37 @@ class AdbClient:
                     pass
         return port_map
 
+    def _get_connected_devices(self) -> list[str]:
+        res = subprocess.run(
+            [self.adb_exe_path, "devices"],
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
+        return [line.strip() for line in res.stdout.splitlines()[1:] if "\tdevice" in line]
+
+    def _wait_for_devices(self, expected_ports: set[str]) -> list[str]:
+        deadline = time.monotonic() + DEVICE_DISCOVERY_TIMEOUT_SEC
+        while True:
+            lines = self._get_connected_devices()
+            connected_ports = {line.split("\t")[0] for line in lines}
+            if expected_ports.issubset(connected_ports):
+                return lines
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                return lines
+            time.sleep(min(DEVICE_DISCOVERY_POLL_SEC, remaining))
+
+    def _connect_port(self, target: str):
+        try:
+            subprocess.run(
+                [self.adb_exe_path, "connect", target],
+                capture_output=True,
+                timeout=3,
+            )
+        except (OSError, subprocess.SubprocessError):
+            pass
+
     def run_cmd(self, args: list[str], binary: bool = False, timeout: int = 15):
         cmd = [self.adb_exe_path, "-s", self.target_serial] + args
         try:
@@ -96,32 +132,59 @@ class AdbClient:
 
         try:
             subprocess.run([self.adb_exe_path, "start-server"], capture_output=True, timeout=15)
-        except Exception:
+        except (OSError, subprocess.SubprocessError):
             pass
 
         port_name_map = self.get_bluestacks_port_map()
-        ports_to_try = list(port_name_map.keys()) if port_name_map else [
-            f"127.0.0.1:{p}" for p in range(5555, 5625, 10)
-        ]
-        for target in ports_to_try:
-            try:
-                subprocess.run([self.adb_exe_path, "connect", target], capture_output=True, timeout=3)
-            except Exception:
-                continue
 
         try:
-            res = subprocess.run([self.adb_exe_path, "devices"], capture_output=True, text=True, timeout=10)
-            lines = [line.strip() for line in res.stdout.splitlines()[1:] if "\tdevice" in line]
-        except Exception as exc:
+            lines = self._get_connected_devices()
+        except (OSError, subprocess.SubprocessError) as exc:
             self.logger.info(f"[錯誤] 無法取得模擬器清單: {exc}")
             return False
+
+        if not lines:
+            ports_to_try = list(port_name_map.keys()) if port_name_map else [
+                f"127.0.0.1:{p}" for p in range(5555, 5625, 10)
+            ]
+            with ThreadPoolExecutor(max_workers=min(8, len(ports_to_try))) as executor:
+                list(executor.map(self._connect_port, ports_to_try))
+            try:
+                lines = (
+                    self._wait_for_devices(set(port_name_map))
+                    if port_name_map
+                    else self._get_connected_devices()
+                )
+            except (OSError, subprocess.SubprocessError) as exc:
+                self.logger.info(f"[錯誤] 無法取得模擬器清單: {exc}")
+                return False
+
+        elif port_name_map:
+            connected_ports = {line.split("\t")[0] for line in lines}
+            missing_ports = [target for target in port_name_map if target not in connected_ports]
+            if missing_ports:
+                self.logger.info(
+                    f"[系統] 正在等待其餘 {len(missing_ports)} 台模擬器 ADB 就緒..."
+                )
+                with ThreadPoolExecutor(max_workers=min(8, len(missing_ports))) as executor:
+                    list(executor.map(self._connect_port, missing_ports))
+                try:
+                    lines = self._wait_for_devices(set(port_name_map))
+                except (OSError, subprocess.SubprocessError) as exc:
+                    self.logger.info(f"[錯誤] 無法取得模擬器清單: {exc}")
+                    return False
 
         if not lines:
             self.logger.info("\n[錯誤] 偵測不到任何已連線的 BlueStacks 模擬器！請確認已開啟 ADB 並儲存變更。")
             return False
 
         raw_devices = [line.split("\t")[0] for line in lines]
-        devices = [d for d in raw_devices if d.startswith("127.0.0.1:")] or raw_devices
+        bluestacks_devices = [d for d in raw_devices if d.startswith("127.0.0.1:")]
+        if port_name_map:
+            devices = [target for target in port_name_map if target in bluestacks_devices]
+            devices.extend(target for target in bluestacks_devices if target not in port_name_map)
+        else:
+            devices = bluestacks_devices or raw_devices
 
         device_lines = []
         for idx, dev in enumerate(devices, start=1):
