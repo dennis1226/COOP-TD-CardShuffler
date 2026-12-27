@@ -10,6 +10,23 @@ DEFAULT_SETTINGS = {
         "target_keywords": [
             "兌換",
             "兑换"
+        ],
+        "effect_keywords": [
+            "任務獎勵",
+            "兌換費用",
+            "召喚費用",
+            "所有",
+            "敵人",
+            "魔物",
+            "金幣",
+            "魔石",
+            "通緝犯"
+        ],
+        "reward_keywords": [
+            "鑽石",
+            "銀幣",
+            "票券",
+            "魔神石"
         ]
     },
     "timing": {

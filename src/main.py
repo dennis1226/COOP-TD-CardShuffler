@@ -76,8 +76,8 @@ def main():
         )
         rules = CardRules(
             target_keywords=settings["game"]["target_keywords"],
-            gold_ratio_max=settings["detection"]["gold_ratio_max"],
-            green_ratio_min=settings["detection"]["green_ratio_min"],
+            effect_keywords=settings["game"]["effect_keywords"],
+            reward_keywords=settings["game"]["reward_keywords"],
         )
         machine = RerollStateMachine(
             settings=settings,
