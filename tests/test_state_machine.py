@@ -1,6 +1,6 @@
 import unittest
 from types import SimpleNamespace
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 from src.reroll.state_machine import RerollStateMachine
 
@@ -67,6 +67,43 @@ class BurstCaptureTests(unittest.TestCase):
 
         stats.record_unknown_card_texts.assert_called_once_with(["未知卡片文字"])
         self.assertEqual(stats.gold_card_resets, 1)
+
+
+class CooldownTests(unittest.TestCase):
+    def test_cooldown_uses_fixed_300_seconds(self):
+        settings = {
+            "rel_coords": {"close_x": [0.0, 0.0, 0.0, 0.0]},
+            "regions": {},
+            "timing": {
+                "cooldown_base_sec": 300,
+                "cooldown_offset_min_sec": 4,
+                "cooldown_offset_max_sec": 18,
+            },
+        }
+        adb = SimpleNamespace(human_tap=Mock())
+        stats = SimpleNamespace(cooldown_draws=0)
+        logger = SimpleNamespace(info=Mock())
+        machine = RerollStateMachine(
+            settings=settings,
+            adb=adb,
+            color_analyzer=None,
+            ocr=None,
+            rules=None,
+            stats=stats,
+            logger=logger,
+        )
+
+        with (
+            patch("src.reroll.state_machine.sleep_check") as sleep_mock,
+            patch("src.reroll.state_machine.random.uniform") as uniform_mock,
+        ):
+            machine._enter_cooldown()
+
+        uniform_mock.assert_not_called()
+        self.assertEqual(sleep_mock.call_count, 10)
+        self.assertTrue(all(call.args == (30.0,) for call in sleep_mock.call_args_list))
+        self.assertEqual(stats.cooldown_draws, 1)
+        logger.info.assert_any_call("  [冷卻] 已關閉視窗，進入冷卻 300 秒 (固定時間)...")
 
 
 if __name__ == "__main__":
