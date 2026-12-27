@@ -48,8 +48,6 @@ DEFAULT_SETTINGS = {
         "reveal_retry_count": 3,
         "reveal_retry_wait_sec": 1.5,
         "cooldown_base_sec": 300,
-        "cooldown_offset_min_sec": 4,
-        "cooldown_offset_max_sec": 18,
         "reset_app_wait_base_sec": 1.5,
         "reset_app_wait_offset_max_sec": 0.8
     },

@@ -238,11 +238,8 @@ class RerollStateMachine:
     def _enter_cooldown(self):
         self.stats.cooldown_draws += 1
         self.adb.human_tap(self.coords["close_x"])
-        base_cd = int(self.timing["cooldown_base_sec"])
-        off_min = float(self.timing["cooldown_offset_min_sec"])
-        off_max = float(self.timing["cooldown_offset_max_sec"])
-        cooldown_total = int(base_cd + random.uniform(off_min, off_max))
-        self.logger.info(f"  [冷卻] 已關閉視窗，進入冷卻 {cooldown_total} 秒 ({base_cd}秒硬底線 + 隨機延遲)...")
+        cooldown_total = int(self.timing["cooldown_base_sec"])
+        self.logger.info(f"  [冷卻] 已關閉視窗，進入冷卻 {cooldown_total} 秒 (固定時間)...")
         for remaining in range(cooldown_total, 0, -30):
             self.logger.info(f"         距離下次抽卡還有約 {remaining} 秒... (直接關閉 CMD 視窗即可結束)")
             sleep_check(min(30, remaining))
