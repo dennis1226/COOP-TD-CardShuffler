@@ -123,7 +123,6 @@ class RerollStateMachine:
         self.logger.info(f"  [連拍] 啟動極速連拍 (亮牌即停，最長 {max_duration:.1f} 秒)...")
 
         best_img = None
-        best_slot_stats = None
         best_score = -1.0
         captured_count = 0
         stable_reveal_hits = 0
@@ -138,7 +137,6 @@ class RerollStateMachine:
                     if analysis["score"] > best_score:
                         best_score = analysis["score"]
                         best_img = img
-                        best_slot_stats = analysis["slot_stats"]
 
                     if analysis["slot_revealed"]:
                         stable_reveal_hits += 1
@@ -162,10 +160,11 @@ class RerollStateMachine:
         for name, region in self.regions["card_text_slots"].items():
             card_texts[name] = self.ocr.read_region_text(best_img, tuple(region))
 
-        verdict = self.rules.evaluate_board(best_slot_stats, card_texts)
+        verdict = self.rules.evaluate_board(card_texts)
+        self.stats.record_unknown_card_texts(verdict["unknown_texts"])
         for row in verdict["rows"]:
             self.logger.info(
-                f"     • {row['name']} : [{row['tag']}] 綠={row['green_ratio']:5.1%} | 金={row['gold_ratio']:5.1%}  -> {row['display_txt']}"
+                f"     • {row['name']} : [{row['tag']}] -> {row['display_txt']}"
             )
 
         decision = verdict["decision"]

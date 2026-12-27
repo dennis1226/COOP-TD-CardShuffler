@@ -13,6 +13,10 @@
 
 【修改步驟】
 1. 若要更改程式辨識的目標文字，請編輯「config/settings.json」中「game」底下的「target_keywords」，將「兌換」「兑换」改成遊戲畫面中目標卡牌的文字；可填入多個關鍵字。儲存後重新啟動程式。
+2. 「game」底下的「effect_keywords」是綠卡 OCR 的主要文字；例如「兌換費用」即可涵蓋不同數字與比例。
+3. 「game」底下的「reward_keywords」是獎勵卡 OCR 的主要文字；目前包含「獲得」「獲骨」以及「鑽石」「銀幣」「票券」「魔神石」。
+4. 「timing」底下的「burst_stable_hits_required」控制連拍穩定幀數；目前設定為 3 幀，最長連拍時間為 7 秒。
+5. OCR 文字未命中綠卡或獎勵卡關鍵字時會視為無效卡並重開；本次掛機結束時會在統計摘要列出未識別文字。
 
  [示範影片]
 https://youtu.be/8VRHji8dqzo
